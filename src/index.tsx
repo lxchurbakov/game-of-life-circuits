@@ -69,7 +69,7 @@ export default function Application() {
         <>
             <GlobalStyle />
             <Helmet>
-                <title>Схемы в игре «Жизнь»</title>
+                <title>Конструктор Game of Life</title>
                 <meta name="description" content="Игра Конвея «Жизнь» и логические схемы. Симулятор и редактор появятся позже." />
             </Helmet>
             <Routes>
@@ -78,10 +78,10 @@ export default function Application() {
                         <Glider aria-hidden="true">
                             {Array.from({ length: 9 }, (_, index) => <span key={index} />)}
                         </Glider>
-                        <Label>Схемы в игре «Жизнь»</Label>
-                        <Heading>Привет, мир!</Heading>
+                        <Label>Конструктор Game of Life</Label>
+                        <Heading>Работает!</Heading>
                         <Description>
-                            Здесь появятся симулятор игры «Жизнь» и редактор логических схем.
+                            Здесь появятся симулятор игры «Жизнь» и редактор
                         </Description>
                     </Page>
                 } />
