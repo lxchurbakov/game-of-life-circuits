@@ -1,17 +1,41 @@
 # Game of Life Circuits
 
-A web project for exploring Conway's Game of Life and logic circuits built from its patterns.
+A web project for exploring Conway's Game of Life and logic circuits built from its patterns. The first page is a simple “Hello, world!” website.
 
-## Project status
+Built from [lxchurbakov/uberstarter](https://github.com/lxchurbakov/uberstarter/tree/3f11529608fe3c093c341df332faf68528da6bb2), using React, TypeScript, Express, styled-components, and webpack. Express renders the page on the server, and React hydrates it in the browser.
 
-The project is at the initial setup stage. The web application has not been implemented yet, so there are no installation or run commands available.
+## Development
 
-## Conway's Game of Life
+Requires Node.js 22 or newer and npm.
 
-Game of Life is a cellular automaton played on a grid of live and dead cells. Each cell has eight neighbors, including diagonals. At each step:
+```sh
+npm ci
+npm run dev
+```
 
-- A live cell survives if it has two or three live neighbors.
-- A dead cell becomes alive if it has exactly three live neighbors.
-- All other cells are dead in the next generation.
+Open [localhost:8000](http://localhost:8000) after the first client build completes. The server and client rebuild when their source files change; refresh the browser to see updates.
 
-All cells update simultaneously. These simple rules can produce moving patterns and form the building blocks of logic circuits.
+The default port is 8000. To change it, copy `.env.example` to `.env` and set `PORT`.
+
+## Production
+
+```sh
+npm ci
+npm run build
+npm start
+```
+
+## Check types
+
+```sh
+npm run typecheck
+```
+
+## Project structure
+
+- `src/index.tsx` contains the home page and routes.
+- `frm/client.tsx` hydrates the React application.
+- `frm/server.tsx` serves the rendered page and client bundle.
+- `frm/webpack.config.ts` configures the client build.
+
+The Game of Life simulator and circuit editor are planned for future development.
