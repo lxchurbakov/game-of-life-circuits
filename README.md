@@ -25,4 +25,4 @@ npm run build
 npm start
 ```
 
-Проверить типы можно командой `npm run typecheck`.
+Проверить типы можно командой `npm run typecheck`. Правила работы с кодом описаны в [AGENTS.MD](AGENTS.MD).
