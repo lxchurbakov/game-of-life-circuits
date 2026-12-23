@@ -22,7 +22,7 @@ app.get('*', (req, res, next) => {
         ));
         const helmet = Helmet.renderStatic();
 
-        res.status(req.path === '/' ? 200 : 404).type('html').send(`<!doctype html>
+        res.status(['/', '/life'].includes(req.path) ? 200 : 404).type('html').send(`<!doctype html>
 <html lang="ru">
 <head>
 <meta charset="utf-8" />

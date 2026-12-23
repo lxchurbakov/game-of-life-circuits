@@ -1,7 +1,8 @@
 import React from 'react';
 import { Helmet } from 'react-helmet';
-import { Route, Routes } from 'react-router-dom';
+import { Link, Route, Routes } from 'react-router-dom';
 import styled, { createGlobalStyle } from 'styled-components';
+import LifePage from './life-page';
 
 const GlobalStyle = createGlobalStyle`
     * { box-sizing: border-box; }
@@ -68,23 +69,31 @@ export default function Application() {
     return (
         <>
             <GlobalStyle />
+
             <Helmet>
                 <title>Конструктор Game of Life</title>
-                <meta name="description" content="Игра Конвея «Жизнь» и логические схемы. Симулятор и редактор появятся позже." />
+                <meta name="description" content="Игра Конвея «Жизнь» и логические схемы. Редактор схем появится позже." />
             </Helmet>
+
             <Routes>
                 <Route path="/" element={
                     <Page>
                         <Glider aria-hidden="true">
                             {Array.from({ length: 9 }, (_, index) => <span key={index} />)}
                         </Glider>
+
                         <Label>Конструктор Game of Life</Label>
                         <Heading>Работает!</Heading>
+
                         <Description>
                             Здесь появятся симулятор игры «Жизнь» и редактор
                         </Description>
+                        <Description><Link to="/life">Открыть игру «Жизнь»</Link></Description>
                     </Page>
                 } />
+
+                <Route path="/life" element={<LifePage />} />
+
                 <Route path="*" element={
                     <Page>
                         <Helmet><title>Страница не найдена · Схемы в игре «Жизнь»</title></Helmet>
