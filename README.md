@@ -1,23 +1,23 @@
-# Game of Life Circuits
+# Схемы в игре «Жизнь»
 
-A web project for exploring Conway's Game of Life and logic circuits built from its patterns. The first page is a simple “Hello, world!” website.
+Здесь появятся симулятор игры Конвея «Жизнь» и редактор логических схем. Пока работает стартовая страница «Привет, мир!».
 
-Built from [lxchurbakov/uberstarter](https://github.com/lxchurbakov/uberstarter/tree/3f11529608fe3c093c341df332faf68528da6bb2), using React, TypeScript, Express, styled-components, and webpack. Express renders the page on the server, and React hydrates it in the browser.
+Проект основан на [uberstarter](https://github.com/lxchurbakov/uberstarter/tree/3f11529608fe3c093c341df332faf68528da6bb2). Использует React, TypeScript, Express, styled-components и webpack. Сервер формирует HTML, а React подключается к нему в браузере.
 
-## Development
+## Разработка
 
-Requires Node.js 22 or newer and npm.
+Нужны Node.js 22 или новее и npm.
 
 ```sh
 npm ci
 npm run dev
 ```
 
-Open [localhost:8000](http://localhost:8000) after the first client build completes. The server and client rebuild when their source files change; refresh the browser to see updates.
+После первой сборки откройте [localhost:8000](http://localhost:8000). При изменении кода проект пересобирается. Чтобы увидеть изменения, обновите страницу.
 
-The default port is 8000. To change it, copy `.env.example` to `.env` and set `PORT`.
+Чтобы сменить порт, скопируйте `.env.example` в `.env` и измените `PORT`.
 
-## Production
+## Сборка и запуск
 
 ```sh
 npm ci
@@ -25,17 +25,4 @@ npm run build
 npm start
 ```
 
-## Check types
-
-```sh
-npm run typecheck
-```
-
-## Project structure
-
-- `src/index.tsx` contains the home page and routes.
-- `frm/client.tsx` hydrates the React application.
-- `frm/server.tsx` serves the rendered page and client bundle.
-- `frm/webpack.config.ts` configures the client build.
-
-The Game of Life simulator and circuit editor are planned for future development.
+Проверить типы можно командой `npm run typecheck`.

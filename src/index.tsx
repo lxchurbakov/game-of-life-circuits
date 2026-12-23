@@ -69,8 +69,8 @@ export default function Application() {
         <>
             <GlobalStyle />
             <Helmet>
-                <title>Game of Life Circuits</title>
-                <meta name="description" content="A place to explore Conway's Game of Life and logic circuits." />
+                <title>Схемы в игре «Жизнь»</title>
+                <meta name="description" content="Игра Конвея «Жизнь» и логические схемы. Симулятор и редактор появятся позже." />
             </Helmet>
             <Routes>
                 <Route path="/" element={
@@ -78,19 +78,18 @@ export default function Application() {
                         <Glider aria-hidden="true">
                             {Array.from({ length: 9 }, (_, index) => <span key={index} />)}
                         </Glider>
-                        <Label>Game of Life Circuits</Label>
-                        <Heading>Hello, world!</Heading>
+                        <Label>Схемы в игре «Жизнь»</Label>
+                        <Heading>Привет, мир!</Heading>
                         <Description>
-                            Every circuit starts with a single cell.
-                            A place to explore Conway’s Game of Life is taking shape.
+                            Здесь появятся симулятор игры «Жизнь» и редактор логических схем.
                         </Description>
                     </Page>
                 } />
                 <Route path="*" element={
                     <Page>
-                        <Helmet><title>Page not found · Game of Life Circuits</title></Helmet>
-                        <Heading>Page not found</Heading>
-                        <Description><a href="/">Back to home</a></Description>
+                        <Helmet><title>Страница не найдена · Схемы в игре «Жизнь»</title></Helmet>
+                        <Heading>Страница не найдена</Heading>
+                        <Description><a href="/">На главную</a></Description>
                     </Page>
                 } />
             </Routes>

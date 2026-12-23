@@ -6,7 +6,7 @@ import Application from '../src';
 const app = document.getElementById('app');
 
 if (!app) {
-    throw new Error('Application root not found');
+    throw new Error('Не найден корневой элемент приложения');
 }
 
 hydrateRoot(app, <BrowserRouter><Application /></BrowserRouter>);

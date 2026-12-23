@@ -1,6 +1,6 @@
 {
   "name": "game-of-life-circuits",
-  "description": "A web project for Conway's Game of Life and logic circuits.",
+  "description": "Игра Конвея «Жизнь» и логические схемы.",
   "version": "1.0.0",
   "scripts": {
     "start": "NODE_ENV=production node dist/frm/server.js",

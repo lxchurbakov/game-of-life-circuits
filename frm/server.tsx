@@ -23,7 +23,7 @@ app.get('*', (req, res, next) => {
         const helmet = Helmet.renderStatic();
 
         res.status(req.path === '/' ? 200 : 404).type('html').send(`<!doctype html>
-<html lang="en">
+<html lang="ru">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -44,5 +44,5 @@ ${sheet.getStyleTags()}
 });
 
 app.listen(port, () => {
-    console.log(`Game of Life Circuits is running at http://localhost:${port}`);
+    console.log(`Сайт запущен на http://localhost:${port}`);
 });
