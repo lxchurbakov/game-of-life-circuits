@@ -1,39 +1,16 @@
 /**
- * Назначение: бесконечное поле игры «Жизнь», пушка Госпера и смена поколений.
- * Импорты: GOSPER_GUN из life-patterns.ts для начального поля;
- * для клеток и соседей используются встроенные Set и Map.
- * Экспорт по умолчанию: GameOfLife. life-page.tsx создаёт экземпляр, читает
- * cells и вызывает advance; life-editor.ts использует тип, running и setCell;
- * life-controls.tsx использует тип, running, speed, togglePause, step и setSpeed.
- * use-life-input.ts читает running для обработки ввода.
- * Класс хранит клетки, паузу и скорость, предоставляет reset для сброса.
+ * Назначение: бесконечное поле и один шаг по правилам Конвея.
+ * Импорты: Pattern и GOSPER_GUN из life-patterns.ts задают начальные клетки.
+ * Экспорт: GameOfLife для circuit-simulation.ts и построения фаз глайдера.
+ * Не знает о времени, инструментах, специальных блоках, React и canvas.
  */
-import { GOSPER_GUN } from './life-patterns';
+import { GOSPER_GUN, Pattern } from './life-patterns';
 
 export default class GameOfLife {
     public cells = new Set<string>();
-    public running = true;
-    public speed = 1;
-    private elapsed = 0;
 
-    constructor() {
-        this.reset();
-    }
-
-    reset() {
-        this.cells = new Set(GOSPER_GUN.cells.map(([x, y]) => `${x},${y}`));
-        this.elapsed = 0;
-        this.running = true;
-    }
-
-    togglePause() {
-        this.running = !this.running;
-        this.elapsed = 0;
-    }
-
-    setSpeed(speed: number) {
-        this.speed = speed;
-        this.elapsed = 0;
+    constructor(pattern: Pattern = GOSPER_GUN) {
+        this.cells = new Set(pattern.cells.map(([x, y]) => `${x},${y}`));
     }
 
     setCell(x: number, y: number, alive: boolean) {
@@ -71,18 +48,4 @@ export default class GameOfLife {
         );
     }
 
-    advance(delta: number) {
-        if (!this.running) {
-            return;
-        }
-
-        const interval = 160 / this.speed;
-
-        this.elapsed = Math.min(this.elapsed + Math.min(delta, 100), interval * 10);
-
-        while (this.elapsed >= interval) {
-            this.step();
-            this.elapsed -= interval;
-        }
-    }
 }

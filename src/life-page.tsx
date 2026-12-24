@@ -1,22 +1,25 @@
 /**
  * Назначение: полноэкранная игра, отрисовка клеток, выделения и предпросмотра.
- * Импорты: GameOfLife и LifeEditor создают глобальные экземпляры игры и редактора;
+ * Импорты: CircuitSimulation и LifeEditor создают глобальные экземпляры игры и редактора;
  * useLifeInput из use-life-input.ts даёт камеру, жесты и CELL_SIZE; Canvas ведёт
  * цикл кадров, LifeControls показывает панели. placement редактора задаёт
  * предпросмотр копии или готовой фигуры. React обновляет подписи,
  * Helmet задаёт метаданные, styled описывает страницу.
+ * CircuitControls показывает настройки и историю; renderCircuit рисует блоки и линейку.
  * Экспорт по умолчанию: LifePage для маршрута /life в index.tsx.
  */
 import React, { useReducer } from 'react';
 import { Helmet } from 'react-helmet';
 import styled from 'styled-components';
 import Canvas from './canvas';
-import GameOfLife from './game-of-life';
+import CircuitSimulation from './circuit-simulation';
+import CircuitControls from './circuit-controls';
+import renderCircuit from './render-circuit';
 import LifeControls from './life-controls';
 import LifeEditor from './life-editor';
 import useLifeInput, { CELL_SIZE } from './use-life-input';
 
-const game = new GameOfLife();
+const game = new CircuitSimulation();
 const editor = new LifeEditor(game);
 
 const Page = styled.main`
@@ -24,7 +27,7 @@ const Page = styled.main`
     inset: 0;
     width: 100vw;
     height: 100vh;
-    background: #fff;
+    background: #eceeef;
     color: #111;
 
     canvas { display: block; width: 100%; height: 100%; touch-action: none; }
@@ -33,6 +36,18 @@ const Page = styled.main`
 export default function LifePage() {
     const [, refresh] = useReducer(value => value + 1, 0);
     const { surface, camera, gesture, getCell, stopGesture, handlers } = useLifeInput(game, editor, refresh);
+
+    React.useEffect(() => {
+        const timer = window.setInterval(() => {
+            if (game.running && game.blocks.length) {
+                refresh();
+            }
+        }, 150);
+
+        return () => {
+            window.clearInterval(timer);
+        };
+    }, []);
 
     const updateControls = () => {
         stopGesture();
@@ -51,7 +66,7 @@ export default function LifePage() {
 
         const { clientWidth: width, clientHeight: height } = context.canvas;
 
-        context.fillStyle = '#fff';
+        context.fillStyle = '#eceeef';
         context.fillRect(0, 0, width, height);
         context.fillStyle = '#111';
 
@@ -65,11 +80,15 @@ export default function LifePage() {
             }
         }
 
+        const { hover, space } = gesture.current;
+        const cell = hover ? getCell(hover.x, hover.y) : null;
+
+        renderCircuit(context, game, editor, camera.current, cell, space);
+
         if (game.running) {
             return;
         }
 
-        const { hover, space } = gesture.current;
         let region = editor.selection;
 
         if (hover && !space) {
@@ -132,6 +151,7 @@ export default function LifePage() {
             <Canvas render={render} />
 
             <LifeControls game={game} editor={editor} onChange={updateControls} />
+            <CircuitControls game={game} editor={editor} onChange={updateControls} />
         </Page>
     );
 }

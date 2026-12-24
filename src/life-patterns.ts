@@ -1,11 +1,21 @@
 /**
  * Назначение: готовые фигуры игры «Жизнь», их названия, размеры и живые клетки.
- * Импорты: отсутствуют; координаты строятся из списков клеток по строкам.
+ * Импорты: REFLECTORS из life-reflectors.ts добавляет настоящие отражатели Snark.
  * Экспорты: Pattern задаёт формат для буфера и размещения в life-editor.ts;
  * PATTERNS наполняет каталог в life-controls.tsx; GOSPER_GUN используется
  * при сбросе игры в game-of-life.ts и настройке камеры в use-life-input.ts.
  */
-export type Pattern = { width: number; height: number; cells: [number, number][] };
+import { Direction, Point } from './life-geometry';
+import { REFLECTORS } from './life-reflectors';
+
+export type PatternGuide = { at: Point; direction: Direction; label: string };
+export type Pattern = {
+    width: number;
+    height: number;
+    cells: [number, number][];
+    note?: string;
+    guides?: PatternGuide[];
+};
 
 function pattern(name: string, rows: number[][]) {
     const cells = rows.flatMap((xs, y) => xs.map((x): [number, number] => [x, y]));
@@ -19,7 +29,8 @@ export const GOSPER_GUN = pattern('Пушка Госпера', [
     [10, 16, 24], [11, 15], [12, 13],
 ]);
 
-export const PATTERNS = [
+export const PATTERNS: (Pattern & { name: string })[] = [
+    ...REFLECTORS,
     pattern('Глайдер', [[1], [2], [0, 1, 2]]),
     GOSPER_GUN,
     pattern('Лёгкий корабль', [[1, 4], [0], [0, 4], [0, 1, 2, 3]]),
@@ -32,4 +43,5 @@ export const PATTERNS = [
         [2, 3, 4, 8, 9, 10],
     ]),
     pattern('Блок', [[0, 1], [0, 1]]),
+    pattern('Поглотитель', [[0, 1], [0, 2], [2], [2, 3]]),
 ];

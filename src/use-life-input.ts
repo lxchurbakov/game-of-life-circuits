@@ -1,22 +1,22 @@
 /**
  * Назначение: камера, жесты рисования и выделения, клавиши и прокрутка поля.
- * Импорты: React для ссылок и эффектов; GameOfLife, LifeEditor и Point
- * как типы из game-of-life.ts и life-editor.ts. Вызывает методы редактора.
+ * Импорты: React для ссылок и эффектов; CircuitSimulation, LifeEditor и Point
+ * как типы из circuit-simulation.ts и life-editor.ts. Вызывает методы редактора.
  * GOSPER_GUN из life-patterns.ts задаёт размеры для начального положения камеры.
  * Экспорт по умолчанию: useLifeInput для life-page.tsx. Возвращает ссылки,
  * перевод координат и обработчики; снимает слушателей при размонтировании.
  * CELL_SIZE задаёт общий размер клетки для ввода и отрисовки страницы.
  */
 import React, { useCallback, useEffect, useRef } from 'react';
-import GameOfLife from './game-of-life';
+import CircuitSimulation from './circuit-simulation';
 import LifeEditor, { Point } from './life-editor';
 import { GOSPER_GUN } from './life-patterns';
+import { CELL_SIZE } from './life-geometry';
+export { CELL_SIZE } from './life-geometry';
 
-export const CELL_SIZE = 10;
+type Pointer = Point & { id: number; mode: 'pan' | 'draw' | 'select' | 'measure'; start: Point };
 
-type Pointer = Point & { id: number; mode: 'pan' | 'draw' | 'select'; start: Point };
-
-export default function useLifeInput(game: GameOfLife, editor: LifeEditor, refresh: () => void) {
+export default function useLifeInput(game: CircuitSimulation, editor: LifeEditor, refresh: () => void) {
     const surface = useRef<HTMLElement>(null);
     const camera = useRef({ x: 0, y: 0 });
     const gesture = useRef({
@@ -147,7 +147,7 @@ export default function useLifeInput(game: GameOfLife, editor: LifeEditor, refre
             event.button !== 0 ||
             gesture.current.pointer ||
             !(event.target instanceof HTMLCanvasElement) ||
-            (!gesture.current.space && game.running)
+            (!gesture.current.space && game.running && !game.blockAt(getCell(event.clientX, event.clientY)))
         ) {
             return;
         }
@@ -160,13 +160,32 @@ export default function useLifeInput(game: GameOfLife, editor: LifeEditor, refre
         gesture.current.hover = { x: event.clientX, y: event.clientY };
 
         if (!gesture.current.space && editor.pasting) {
-            editor.paste(cell);
+            if (editor.blockPlacement || editor.movingBlock) {
+                editor.placeBlock(cell);
+            } else {
+                editor.paste(cell);
+            }
             refresh();
 
             return;
         }
 
-        const mode = gesture.current.space ? 'pan' : editor.tool === 'select' ? 'select' : 'draw';
+        const block = game.blockAt(cell);
+
+        if (!gesture.current.space && block && (editor.tool !== 'measure' || game.running)) {
+            editor.selectedBlock = block.id;
+            editor.clearSelection();
+            refresh();
+
+            return;
+        }
+
+        if (!gesture.current.space) {
+            editor.selectedBlock = null;
+        }
+
+        const mode = gesture.current.space ? 'pan' :
+            editor.tool === 'measure' ? 'measure' : editor.tool === 'select' ? 'select' : 'draw';
 
         gesture.current.pointer = {
             id: event.pointerId,
@@ -179,6 +198,9 @@ export default function useLifeInput(game: GameOfLife, editor: LifeEditor, refre
 
         if (mode === 'pan') {
             event.currentTarget.style.cursor = 'grabbing';
+        } else if (mode === 'measure') {
+            editor.measure(cell, event.shiftKey);
+            refresh();
         } else if (mode === 'select') {
             editor.select(cell, cell);
             refresh();
@@ -208,7 +230,9 @@ export default function useLifeInput(game: GameOfLife, editor: LifeEditor, refre
         } else {
             const to = getCell(event.clientX, event.clientY);
 
-            if (pointer.mode === 'select') {
+            if (pointer.mode === 'measure') {
+                editor.extendMeasure(to);
+            } else if (pointer.mode === 'select') {
                 editor.select(pointer.start, to);
             } else {
                 const from = getCell(pointer.x, pointer.y);
