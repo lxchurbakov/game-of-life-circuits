@@ -72,7 +72,6 @@ export default function Application() {
 
             <Helmet>
                 <title>Конструктор Game of Life</title>
-                <meta name="description" content="Игра Конвея «Жизнь» и логические схемы. Редактор схем появится позже." />
             </Helmet>
 
             <Routes>
