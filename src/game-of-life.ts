@@ -1,3 +1,15 @@
+/**
+ * Назначение: бесконечное поле игры «Жизнь», пушка Госпера и смена поколений.
+ * Импорты: GOSPER_GUN из life-patterns.ts для начального поля;
+ * для клеток и соседей используются встроенные Set и Map.
+ * Экспорт по умолчанию: GameOfLife. life-page.tsx создаёт экземпляр, читает
+ * cells и вызывает advance; life-editor.ts использует тип, running и setCell;
+ * life-controls.tsx использует тип, running, speed, togglePause, step и setSpeed.
+ * use-life-input.ts читает running для обработки ввода.
+ * Класс хранит клетки, паузу и скорость, предоставляет reset для сброса.
+ */
+import { GOSPER_GUN } from './life-patterns';
+
 export default class GameOfLife {
     public cells = new Set<string>();
     public running = true;
@@ -9,13 +21,7 @@ export default class GameOfLife {
     }
 
     reset() {
-        const gun = [
-            [24], [22, 24], [12, 13, 20, 21, 34, 35], [11, 15, 20, 21, 34, 35],
-            [0, 1, 10, 16, 20, 21], [0, 1, 10, 14, 16, 17, 22, 24],
-            [10, 16, 24], [11, 15], [12, 13],
-        ];
-
-        this.cells = new Set(gun.flatMap((xs, y) => xs.map(x => `${x},${y}`)));
+        this.cells = new Set(GOSPER_GUN.cells.map(([x, y]) => `${x},${y}`));
         this.elapsed = 0;
         this.running = true;
     }

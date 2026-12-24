@@ -1,7 +1,17 @@
+/**
+ * Назначение: нижние панели готовых фигур, редактирования и симуляции.
+ * Импорты: React для JSX, styled для стилей; GameOfLife и LifeEditor
+ * из game-of-life.ts и life-editor.ts задают типы переданных экземпляров.
+ * PATTERNS из life-patterns.ts задаёт кнопки каталога; они вызывают startPaste.
+ * Вызывает методы игры и редактора, затем onChange для обновления страницы.
+ * Экспорт по умолчанию: LifeControls для life-page.tsx с game, editor и onChange.
+ * Размеры выбираются кнопками; редактирование доступно только на паузе.
+ */
 import React from 'react';
 import styled from 'styled-components';
 import GameOfLife from './game-of-life';
 import LifeEditor from './life-editor';
+import { PATTERNS } from './life-patterns';
 
 const Panels = styled.div`
     position: absolute;
@@ -28,10 +38,20 @@ const Panels = styled.div`
         border: 1px solid #bbb;
         border-radius: 8px;
     }
-    button { font: inherit; padding: 8px 10px; cursor: pointer; }
-    button:disabled { cursor: default; }
-    button[aria-pressed="true"] { background: #111; color: #fff; border-color: #111; }
-    fieldset {
+    button {
+        font: inherit;
+        padding: 8px 10px;
+        border: 0;
+        border-radius: 6px;
+        background: #eee;
+        color: #111;
+        cursor: pointer;
+    }
+    button:disabled { opacity: 0.4; cursor: default; }
+    button:hover:enabled { background: #ddd; }
+    button[aria-pressed="true"], button[aria-pressed="true"]:hover { background: #111; color: #fff; }
+    button:focus-visible { outline: 2px solid #555; outline-offset: 2px; }
+    fieldset, [role="group"] {
         display: flex;
         flex-wrap: wrap;
         align-items: center;
@@ -42,8 +62,6 @@ const Panels = styled.div`
         padding: 0;
         border: 0;
     }
-    label { display: flex; align-items: center; gap: 6px; }
-    select { font: inherit; padding: 8px; }
 `;
 
 type Props = {
@@ -55,12 +73,30 @@ type Props = {
 export default function LifeControls({ game, editor, onChange }: Props) {
     return (
         <Panels>
-            <nav aria-label="Рисование">
-                <fieldset disabled={game.running} aria-label="Рисование на паузе">
+            <nav aria-label="Компоненты">
+                <fieldset disabled={game.running} aria-label="Готовые фигуры на паузе">
+                    {PATTERNS.map((pattern) => (
+                        <button
+                            key={pattern.name}
+                            aria-pressed={editor.placement === pattern}
+                            onClick={() => {
+                                editor.startPaste(pattern);
+                                onChange();
+                            }}
+                        >
+                            {pattern.name}
+                        </button>
+                    ))}
+                </fieldset>
+            </nav>
+
+            <nav aria-label="Редактирование">
+                <fieldset disabled={game.running} aria-label="Редактирование на паузе">
                     {([
                         ['pen', 'Карандаш'],
                         ['brush', 'Кисть'],
                         ['eraser', 'Ластик'],
+                        ['select', 'Выделение'],
                     ] as const).map(([tool, label]) => (
                         <button
                             key={tool}
@@ -74,24 +110,41 @@ export default function LifeControls({ game, editor, onChange }: Props) {
                         </button>
                     ))}
 
-                    {editor.tool !== 'pen' && (
-                        <label>
-                            {editor.tool === 'brush' ? 'Размер' : 'Радиус'}
-                            <select
-                                value={editor.tool === 'brush' ? editor.brushSize : editor.eraserRadius}
-                                onChange={(event) => {
-                                    editor.setSize(Number(event.target.value));
-                                    onChange();
-                                }}
-                            >
-                                {(editor.tool === 'brush' ? [3, 5, 9] : Array.from({ length: 11 }, (_, i) => i)).map((size) => (
-                                    <option key={size} value={size}>
-                                        {editor.tool === 'brush' ? `${size}×${size}` : size}
-                                    </option>
-                                ))}
-                            </select>
-                        </label>
+                    {(editor.tool === 'brush' || editor.tool === 'eraser') && (
+                        <div role="group" aria-label={editor.tool === 'brush' ? 'Размер кисти' : 'Радиус ластика'}>
+                            <span>{editor.tool === 'brush' ? 'Размер' : 'Радиус'}</span>
+
+                            {(editor.tool === 'brush' ? [3, 5, 9] : [0, 1, 2, 5, 10]).map((size) => (
+                                <button
+                                    key={size}
+                                    aria-pressed={(editor.tool === 'brush' ? editor.brushSize : editor.eraserRadius) === size}
+                                    onClick={() => {
+                                        editor.setSize(size);
+                                        onChange();
+                                    }}
+                                >
+                                    {editor.tool === 'brush' ? `${size}×${size}` : size}
+                                </button>
+                            ))}
+                        </div>
                     )}
+
+                    {([
+                        ['Копировать', !editor.selection, () => editor.copy()],
+                        ['Вставить', !editor.clipboard, () => editor.startPaste()],
+                        ['Удалить', !editor.selection, () => editor.deleteSelection()],
+                    ] as const).map(([label, disabled, action]) => (
+                        <button
+                            key={label}
+                            disabled={disabled}
+                            onClick={() => {
+                                action();
+                                onChange();
+                            }}
+                        >
+                            {label}
+                        </button>
+                    ))}
                 </fieldset>
             </nav>
 

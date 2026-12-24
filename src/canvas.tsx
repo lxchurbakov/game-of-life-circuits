@@ -1,3 +1,11 @@
+/**
+ * Назначение: canvas с размером по контейнеру, учётом плотности пикселей
+ * и циклом кадров; наблюдение за размером и кадры очищаются при размонтировании.
+ * Импорты: React, useEffect и useRef из react для JSX и жизненного цикла.
+ * Другие файлы проекта не используются; размеры и кадры обслуживают API браузера.
+ * Экспорт по умолчанию: Canvas для life-page.tsx. Принимает render(context, delta)
+ * и вызывает его каждый кадр; содержимым кадра управляет страница.
+ */
 import React, { useEffect, useRef } from 'react';
 
 export default function Canvas({ render }: { render: (context: CanvasRenderingContext2D, delta: number) => void }) {

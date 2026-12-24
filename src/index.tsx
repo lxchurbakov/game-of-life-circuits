@@ -1,3 +1,11 @@
+/**
+ * Назначение: корень приложения, общие стили, главная страница и маршруты.
+ * Импорты: LifePage из life-page.tsx для маршрута /life; React для JSX,
+ * Helmet для заголовков, Link/Route/Routes для навигации,
+ * styled/createGlobalStyle для стилей.
+ * Экспорт по умолчанию: Application для frm/client.tsx и frm/server.tsx.
+ * Один компонент используется для HTML сервера и подключения React в браузере.
+ */
 import React from 'react';
 import { Helmet } from 'react-helmet';
 import { Link, Route, Routes } from 'react-router-dom';
